@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ROV LUCKY DRAW</title>
+    
+    <style id="supreme-wall">
+        html, body { display: none !important; visibility: hidden !important; opacity: 0 !important; background: #000 !important; }
+    </style>
+
+    <script>
+        (function() {
+            // โดเมนเดียวที่อนุญาตให้รัน (หรือครอบเนื้อหา)
+            const targetDomain = "rov3.vercel.app";
+
+            try {
+                // ตรวจสอบว่าหน้าต่างบนสุด (Parent/Top) คือโดเมนที่เราต้องการหรือไม่
+                // window.top.location.hostname จะดึงชื่อเว็บนอกสุดที่ครอบ iframe อยู่
+                const topHost = window.top.location.hostname.toLowerCase();
+
+                if (topHost === targetDomain || topHost === "localhost") {
+                    // ถ้าถูกต้อง -> ปลดล็อก UI
+                    document.addEventListener("DOMContentLoaded", function() {
+                        const wall = document.getElementById("supreme-wall");
+                        if (wall) wall.remove();
+                    });
+                } else {
+                    // ถ้าพยายามรันใน iframe บนเว็บอื่น หรือเปิดตรงๆ บนเว็บอื่น
+                    failSafe();
+                }
+            } catch (e) {
+                // หากติดเรื่อง Security Policy (Cross-origin) หมายความว่าโดเมนไม่ตรงแน่นอน
+                failSafe();
+            }
+
+            function failSafe() {
+                window.stop();
+                document.documentElement.innerHTML = "";
+                document.write("<html><body style='background:#000;'></body></html>");
+                throw new Error("UNAUTHORIZED_FRAME_ACCESS");
+            }
+
+            // ระบบ Anti-Inspect (บล็อกการแกะโค้ด)
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.onkeydown = function(e) {
+                if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
+                    return false;
+                }
+            };
+            setInterval(function() { (function() { (function() { return false; })['constructor']('debugger')['call']('action'); })(); }, 50);
+        })();
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap');
+        :root { --gold: #f1c40f; --bg: #0a0e14; --box: #1c242d; --red: #ff4757; }
+        * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+        body { font-family: 'Kanit', sans-serif; background: var(--bg); color: white; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        
+        .container { display: flex; flex-direction: column; align-items: center; }
+        .title { color: var(--gold); text-shadow: 0 0 15px rgba(241, 196, 15, 0.5); font-size: 32px; font-weight: 700; margin-bottom: 20px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(3, 110px); grid-gap: 12px; position: relative; padding: 15px; background: #000; border: 2px solid #2c3e50; border-radius: 15px; }
+        .box { width: 110px; height: 110px; background: var(--box); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; color: #3d4a5d; border: 1px solid #222; }
+        .prize { color: var(--gold); border: 1px solid var(--gold); background: #1a1a00; font-size: 20px; text-align: center; }
+        
+        .selector { position: absolute; width: 114px; height: 114px; border: 4px solid var(--gold); border-radius: 12px; box-shadow: 0 0 25px var(--gold); z-index: 99; display: none; pointer-events: none; }
+        .btn { margin-top: 25px; padding: 15px 60px; font-size: 20px; font-weight: 700; background: var(--gold); border: none; border-radius: 8px; cursor: pointer; color: #000; box-shadow: 0 5px 0 #b8960c; }
+        
+        #verify-ui { display: none; background: var(--box); padding: 35px 25px; border-radius: 20px; width: 340px; border: 2px solid var(--gold); text-align: center; }
+        input { width: 100%; padding: 15px; border-radius: 8px; border: 1px solid #34495e; background: #000; color: #fff; margin: 20px 0; font-size: 16px; text-align: center; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="draw-ui" class="container">
+        <div class="title">ROV LUCKY DRAW</div>
+        <div class="grid">
+            <div class="selector" id="f-sel"></div>
+            <div class="box" id="x0">เกลือ</div><div class="box" id="x1">เกลือ</div>
+            <div class="box prize" id="x2">1,000<br>คูปอง</div>
+            <div class="box" id="x7">เกลือ</div><div class="box" style="background:transparent;border:none;"></div><div class="box" id="x3">เกลือ</div>
+            <div class="box" id="x6">เกลือ</div><div class="box" id="x5">เกลือ</div><div class="box" id="x4">เกลือ</div>
+        </div>
+        <div id="status" style="margin-top:15px; font-weight:bold; color:#777; height:20px;"></div>
+        <button class="btn" id="btn-run" onclick="doSpin()">เริ่มสุ่มรางวัล</button>
+    </div>
+
+    <div id="verify-ui">
+        <h2 style="color:var(--gold); margin:0;">ยินดีด้วย!</h2>
+        <p>คุณได้รับ 1,000 คูปอง<br>กรุณายืนยัน Open ID</p>
+        <div id="e-msg" style="display:none; color:var(--red); font-size:12px; margin-bottom:10px;">ระบบไม่สามารถตรวจสอบ ID ได้</div>
+        <input type="text" id="id-in" placeholder="กรอก Open ID ที่นี่">
+        <button class="btn" style="width:100%" onclick="document.getElementById('e-msg').style.display='block'">ยืนยันรับรางวัล</button>
+    </div>
+
+    <script>
+        const _order = [0, 1, 2, 3, 4, 5, 6, 7];
+        let _busy = false;
+        let _used = 0;
+
+        function doSpin() {
+            if (_busy || _used >= 2) return;
+            _busy = true; _used++;
+            const frame = document.getElementById('f-sel');
+            const target = Math.random() < 0.005 ? 2 : 0; 
+            let step = 0; let total = 35 + _order.indexOf(target); frame.style.display = "block";
+            
+            function anim() {
+                const b = document.getElementById('x' + _order[step % 8]);
+                frame.style.left = (b.offsetLeft - 2) + 'px'; frame.style.top = (b.offsetTop - 2) + 'px';
+                step++;
+                if (step <= total) { setTimeout(anim, 50 + (step*2)); }
+                else {
+                    if (target === 2) {
+                        setTimeout(() => { document.getElementById('draw-ui').style.display='none'; document.getElementById('verify-ui').style.display='block'; }, 800);
+                    } else {
+                        document.getElementById('status').innerText = "สุ่มได้เกลือ... ลองใหม่อีกครั้ง";
+                        _busy = false; if(_used >= 2) document.getElementById('btn-run').disabled = true;
+                    }
+                }
+            }
+            anim();
+        }
+    </script>
+</body>
+</html>
